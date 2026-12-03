@@ -3,6 +3,7 @@
 NB : pas de `from __future__ import annotations` ici – avec le décorateur @limiter.limit,
 FastAPI ne pourrait plus résoudre le type des corps de requête (body considéré comme query).
 """
+import logging
 import os
 from collections import Counter
 
@@ -16,6 +17,7 @@ from app.limiter import limiter
 from app.security import audit, get_current_user, service_or_admin
 
 router = APIRouter(prefix="/api/ai", tags=["ia"])
+log = logging.getLogger("api.ai")
 
 CARD_FIELDS = {"_id": 0, "dedup_key": 1, "title": 1, "company": 1, "country": 1, "city": 1,
                "remote": 1, "technologies": 1, "skills": 1, "experience_level": 1,
@@ -26,6 +28,19 @@ CARD_FIELDS = {"_id": 0, "dedup_key": 1, "title": 1, "company": 1, "country": 1,
 def _models_dir_env():
     # les modèles scikit-learn sont chargés via le package partagé jobinsight
     os.environ.setdefault("MODELS_DIR", get_settings().models_dir)
+
+
+def _load(name: str):
+    """Charge un modèle ; un fichier illisible donne un 503 explicite au lieu d'une erreur 500."""
+    _models_dir_env()
+    from jobinsight.ml.common import load_model
+
+    try:
+        return load_model(name)
+    except Exception as exc:
+        log.exception("modèle %s illisible", name)
+        raise HTTPException(503, f"Le modèle {name} est illisible ({type(exc).__name__}) : "
+                                 "relancer le DAG jobinsight_ml pour le ré-entraîner") from exc
 
 
 class SearchIn(BaseModel):
@@ -118,14 +133,12 @@ def match_cv(request: Request, body: CvIn, user: dict = Depends(get_current_user
 @router.post("/classify")
 @limiter.limit("30/minute")
 def classify(request: Request, body: ClassifyIn, _: dict = Depends(get_current_user)):
-    _models_dir_env()
     from jobinsight.ml.category_classifier import MODEL_NAME, predict_texts
-    from jobinsight.ml.common import load_model
 
     from app.ai.train_dl import predict_mlp
 
     out = {}
-    model = load_model(MODEL_NAME)
+    model = _load(MODEL_NAME)
     if model:
         out["ml_tfidf"] = {"model": model["metrics"]["best_model"], **predict_texts(model, [body.text])[0]}
     try:
@@ -143,11 +156,9 @@ def classify(request: Request, body: ClassifyIn, _: dict = Depends(get_current_u
 @router.post("/predict-salary")
 @limiter.limit("30/minute")
 def predict_salary(request: Request, body: SalaryIn, _: dict = Depends(get_current_user)):
-    _models_dir_env()
-    from jobinsight.ml.common import load_model
     from jobinsight.ml.salary_model import MODEL_NAME, InsufficientSalaryData, predict
 
-    model = load_model(MODEL_NAME)
+    model = _load(MODEL_NAME)
     if not model:
         raise HTTPException(503, "Modèle de salaire non entraîné (lancer le DAG jobinsight_ml)")
     try:

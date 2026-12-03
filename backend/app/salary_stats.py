@@ -26,8 +26,13 @@ def _mid(a, b):
 
 
 def _annual_original(doc: dict) -> float | None:
-    """Milieu de fourchette, annualisé, dans la devise d'origine de l'offre."""
-    mid = _mid(doc.get("salary_min"), doc.get("salary_max"))
+    """Milieu de fourchette, annualisé, dans la devise d'origine de l'offre.
+
+    Seules les bornes acceptées par le pipeline comptent : une borne aberrante (ex. Jobicy publiant
+    un maximum de 200 000 000 $) a un équivalent en euros vide et ne doit pas fausser le tableau.
+    """
+    mid = _mid(doc.get("salary_min") if doc.get("salary_annual_min_eur") is not None else None,
+               doc.get("salary_max") if doc.get("salary_annual_max_eur") is not None else None)
     factor = PERIOD_FACTOR.get(doc.get("salary_period") or "yearly")
     return mid * factor if mid is not None and factor else None
 

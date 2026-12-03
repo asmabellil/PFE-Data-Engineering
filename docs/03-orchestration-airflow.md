@@ -11,7 +11,7 @@ collect_arbeitnow ┐
 collect_jobicy    │
 collect_remotive  ├─► ingest_to_datalake ─► spark_etl_quality ─► load_mongodb ─► ml_enrich_industry
 collect_pythonorg │      (ALL_DONE)                                                      │
-collect_adzuna    │                                                                      ▼
+collect_linkedin  │                                                                      ▼
 collect_france_tr.┘                                    refresh_semantic_index ◄── spark_analytics_kpis
 ```
 
@@ -22,7 +22,7 @@ collect_france_tr.┘                                    refresh_semantic_index 
 | `spark_etl_quality` | job Spark : nettoyage, enrichissement, Data Quality, dédup → processed / quarantine |
 | `load_mongodb` | upsert idempotent dans l'entrepôt |
 | `ml_enrich_industry` | prédiction du secteur manquant par le modèle ML |
-| `spark_analytics_kpis` | KPIs Spark SQL → gold/ + exports CSV Power BI + snapshot KPI |
+| `spark_analytics_kpis` | KPIs Spark SQL → gold/ + snapshot KPI |
 | `refresh_semantic_index` | demande au backend d'encoder les nouvelles offres (Deep Learning) |
 
 ### Bonnes pratiques mises en œuvre

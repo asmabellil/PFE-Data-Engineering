@@ -12,9 +12,10 @@ const NAV = [
   ["/competences", "layers", "Compétences"],
   ["/ia", "sparkles", "IA et matching"],
   ["/pipeline", "activity", "Pipeline et qualité", "analyst"],
+  ["/mode-emploi", "book", "Mode d'emploi"],
 ];
 const ORDER = ["viewer", "analyst", "admin"];
-const SIDEBAR_KEY = "jobcompass-sidebar";
+const SIDEBAR_KEY = "jobinsight-sidebar";
 const MOBILE = "(max-width: 1024px)";
 
 // Préférence mémorisée du menu (ouvert / fermé). Sans stockage, le menu marche quand même.
@@ -125,9 +126,9 @@ export default function Layout() {
             aria-expanded={menuOpen} aria-controls="sidebar">
             <Icon name="menu" size={20} />
           </button>
-          <NavLink to="/" className="brand" aria-label="JobCompass, tableau de bord">
-            <Icon name="compass" size={22} />
-            <span>Job<em>Compass</em></span>
+          <NavLink to="/" className="brand" aria-label="JobInsight, tableau de bord">
+            <Icon name="insight" size={22} />
+            <span>Job<em>Insight</em></span>
           </NavLink>
           <span className="spacer" />
           <ThemeToggle />

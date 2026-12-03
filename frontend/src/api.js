@@ -87,7 +87,7 @@ export const LABELS = {
   freelance: "Freelance", internship: "Stage", apprenticeship: "Alternance", temporary: "CDD / Temporaire",
   intern: "Stagiaire / étudiant", junior: "Junior", mid: "Confirmé", senior: "Senior", lead: "Lead / Manager",
   unknown: "Non renseigné", arbeitnow: "Arbeitnow", jobicy: "Jobicy", remotive: "Remotive",
-  pythonorg: "Python.org", wttj: "Welcome to the Jungle", adzuna: "Adzuna", france_travail: "France Travail",
+  pythonorg: "Python.org", wttj: "Welcome to the Jungle", france_travail: "France Travail", linkedin: "LinkedIn",
   valid: "Valides", quarantine: "Quarantaine", duplicate: "Doublons supprimés",
 };
 export const label = (v) => LABELS[v] ?? v ?? "Non renseigné";

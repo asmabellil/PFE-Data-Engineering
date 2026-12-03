@@ -25,8 +25,8 @@ const OTHERS = "var(--g300)";
 // Couleur attribuée à chaque entité, identique sur tous les graphiques
 export const PALETTES = {
   source: {
-    france_travail: "var(--red)", adzuna: "var(--purple)", wttj: "var(--cyan)", arbeitnow: "var(--orange)",
-    jobicy: "var(--pink)", remotive: "var(--teal)", pythonorg: "var(--lime)",
+    france_travail: "var(--red)", wttj: "var(--cyan)", arbeitnow: "var(--orange)",
+    jobicy: "var(--pink)", remotive: "var(--teal)", pythonorg: "var(--lime)", linkedin: "var(--blue)",
   },
   contract: {
     full_time: "var(--red)", temporary: "var(--cyan)", freelance: "var(--orange)", internship: "var(--purple)",

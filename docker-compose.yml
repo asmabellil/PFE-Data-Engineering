@@ -1,4 +1,4 @@
-# JobCompass – plateforme Big Data de collecte et d'analyse des offres d'emploi
+# JobInsight – plateforme Big Data de collecte et d'analyse des offres d'emploi
 # Démarrage : cp .env.example .env  (puis générer les secrets)  &&  docker compose up -d --build
 #
 # Sécurité : chaque service ne reçoit QUE les variables dont il a besoin (pas d'env_file global),
@@ -15,14 +15,11 @@ x-pipeline-env: &pipeline-env
   LAKE_BUCKET: datalake
   MONGO_URI: mongodb://${MONGO_PIPELINE_USER}:${MONGO_PIPELINE_PASSWORD}@mongo:27017/jobinsight?authSource=jobinsight
   MONGO_DB: jobinsight
-  EXPORTS_DIR: /opt/jobinsight/exports
   MODELS_DIR: /opt/jobinsight/models
   LOCAL_DATA_DIR: /opt/jobinsight/data
   ARBEITNOW_MAX_PAGES: ${ARBEITNOW_MAX_PAGES:-3}
   WTTJ_TECH_ONLY: ${WTTJ_TECH_ONLY:-true}   # sitemap WTTJ : seulement les métiers Tech/Data
   PYTHONORG_MAX_PAGES: ${PYTHONORG_MAX_PAGES:-3}
-  ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
-  ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
   FRANCE_TRAVAIL_CLIENT_ID: ${FRANCE_TRAVAIL_CLIENT_ID:-}
   FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
   # réglages optionnels des sources françaises (vide = valeur par défaut du code)
@@ -30,10 +27,13 @@ x-pipeline-env: &pipeline-env
   FRANCE_TRAVAIL_KEYWORDS: ${FRANCE_TRAVAIL_KEYWORDS:-}
   FRANCE_TRAVAIL_SINCE_DAYS: ${FRANCE_TRAVAIL_SINCE_DAYS:-}
   FRANCE_TRAVAIL_MAX_PAGES: ${FRANCE_TRAVAIL_MAX_PAGES:-}
-  ADZUNA_COUNTRIES: ${ADZUNA_COUNTRIES:-}
-  ADZUNA_KEYWORDS: ${ADZUNA_KEYWORDS:-}
-  ADZUNA_MAX_PAGES: ${ADZUNA_MAX_PAGES:-}
-  ADZUNA_MAX_DAYS_OLD: ${ADZUNA_MAX_DAYS_OLD:-}
+  JSEARCH_API_KEY: ${JSEARCH_API_KEY:-}
+  JSEARCH_COUNTRIES: ${JSEARCH_COUNTRIES:-}
+  JSEARCH_KEYWORDS: ${JSEARCH_KEYWORDS:-}
+  JSEARCH_DATE_POSTED: ${JSEARCH_DATE_POSTED:-}
+  JSEARCH_MAX_PAGES: ${JSEARCH_MAX_PAGES:-}
+  JSEARCH_MAX_REQUESTS: ${JSEARCH_MAX_REQUESTS:-}
+  JSEARCH_MONTHLY_REQUESTS: ${JSEARCH_MONTHLY_REQUESTS:-}
   PIPELINE_SERVICE_TOKEN: ${PIPELINE_SERVICE_TOKEN}
   BACKEND_INTERNAL_URL: http://backend:8000
 
@@ -78,12 +78,11 @@ services:
     command: >
       bash -c "airflow db migrate &&
       (airflow users create --username $${AIRFLOW_ADMIN_USER} --password $${AIRFLOW_ADMIN_PASSWORD}
-      --firstname Admin --lastname JobCompass --role Admin --email admin@jobinsight.local || true) &&
+      --firstname Admin --lastname JobInsight --role Admin --email admin@jobinsight.local || true) &&
       (airflow scheduler &) && exec airflow webserver"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./pipeline:/opt/jobinsight/pipeline
-      - ./exports:/opt/jobinsight/exports
       - ./models:/opt/jobinsight/models
       - airflow_logs:/opt/airflow/logs
     ports: ["127.0.0.1:8080:8080"]

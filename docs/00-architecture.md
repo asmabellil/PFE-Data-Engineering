@@ -8,7 +8,7 @@
  Sources ──► Collecteurs ──► Apache Kafka ──► MinIO Data Lake ──► Apache Spark ──► MongoDB ──► FastAPI ──► React
  (API +      Python          topic jobs.raw    raw/                ETL + DQ +        entrepôt     JWT/RBAC     dashboard
  scraping)   requests/bs4                       processed/          dédup + KPIs                  IA (ML/DL)
-                                                quarantine/  ──────────────────► gold/ + exports CSV ──► Power BI
+                                                quarantine/  ──────────────────► gold/ (KPIs Parquet)
                                                 gold/ reports/
 ```
 
@@ -20,7 +20,7 @@
 | Data Processing – Cleaning / ETL / Dédup | Apache Spark 3.5 (PySpark) | `pipeline/jobinsight/processing/` |
 | Processed Data – Data Warehouse | MongoDB 7 (+ Parquet en zone gold) | `pipeline/jobinsight/warehouse/` |
 | Analytics – KPIs / Agrégations | Spark SQL, agrégations MongoDB | `pipeline/jobinsight/analytics/`, `backend/app/routers/analytics.py` |
-| Dashboard – Visualisation | React 18 + Recharts, Power BI | `frontend/`, `powerbi/` |
+| Dashboard – Visualisation | React 18 + Recharts (application web servie par Caddy en HTTPS) | `frontend/` |
 | IA | scikit-learn, Sentence-Transformers, PyTorch | `pipeline/jobinsight/ml/`, `backend/app/ai/` |
 | Orchestration | Apache Airflow 2.10 | `airflow/dags/` |
 | Conteneurisation | Docker, Docker Compose | `docker-compose.yml`, `*/Dockerfile` |

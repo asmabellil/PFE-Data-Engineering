@@ -1,11 +1,10 @@
-"""Tests des collecteurs France Travail et Adzuna, sans appel réseau (session HTTP simulée)."""
+"""Tests du collecteur France Travail, sans appel réseau (session HTTP simulée)."""
 import json
 from dataclasses import replace
 
 import pytest
 import requests
 
-from jobinsight.collectors.adzuna import AdzunaAuthError, AdzunaCollector
 from jobinsight.collectors.france_travail import (
     SEARCH_URL,
     TOKEN_URL,
@@ -53,12 +52,6 @@ def settings(**overrides):
         ft_keywords=[],
         ft_since_days=0,
         ft_max_pages=0,
-        adzuna_app_id="az-id",
-        adzuna_app_key="az-SECRET-key",
-        adzuna_countries=["fr"],
-        adzuna_keywords=["data"],
-        adzuna_max_pages=20,
-        adzuna_max_days_old=0,
     )
     return replace(base, **overrides)
 
@@ -187,47 +180,3 @@ def test_ft_max_pages_budget():
 def test_ft_disabled_without_credentials():
     enabled, reason = FranceTravailCollector(settings(ft_client_id=None), FakeSession(None)).is_enabled()
     assert not enabled and "FRANCE_TRAVAIL_CLIENT_ID" in reason
-
-
-# ---------------------------------------------------------------------------- Adzuna
-def adzuna_handler(total: int):
-    def handler(method, url, params):
-        page = int(url.rstrip("/").split("/")[-1])
-        start = (page - 1) * params["results_per_page"]
-        ids = range(start, min(start + params["results_per_page"], total))
-        return make_response(200, {"count": total, "results": [
-            {"id": str(i), "title": "Data Analyst", "adref": "xyz"} for i in ids]})
-
-    return handler
-
-
-def test_adzuna_paginates_and_tags_country():
-    session = FakeSession(adzuna_handler(120))
-    envelopes = list(AdzunaCollector(settings(), session).collect("run1"))
-
-    assert len(envelopes) == 120 and len(session.calls) == 3
-    payload = envelopes[0]["payload"]
-    assert payload["_country"] == "fr" and "adref" not in payload
-
-
-def test_adzuna_respects_max_pages():
-    session = FakeSession(adzuna_handler(10_000))
-    envelopes = list(AdzunaCollector(settings(adzuna_max_pages=3), session).collect("run1"))
-
-    assert len(envelopes) == 150 and len(session.calls) == 3
-
-
-def test_adzuna_auth_error_stops_the_source():
-    session = FakeSession(lambda m, u, p: make_response(401))
-    with pytest.raises(AdzunaAuthError, match="ADZUNA_APP_ID"):
-        list(AdzunaCollector(settings(), session).collect("run1"))
-
-
-def test_adzuna_network_error_never_leaks_the_api_key():
-    def handler(method, url, params):
-        raise requests.ConnectionError(f"Max retries exceeded with url: {url}?app_key={params['app_key']}")
-
-    collector = AdzunaCollector(settings(adzuna_keywords=["data", "devops"]), FakeSession(handler))
-    assert list(collector.collect("run1")) == []
-    assert len(collector.warnings) == 2
-    assert all("az-SECRET-key" not in w for w in collector.warnings)

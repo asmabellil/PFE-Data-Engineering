@@ -12,8 +12,8 @@
 | Remotive | API REST publique | non | ~20-100 | catégories, salaires en texte libre ; **max 4 appels / jour** |
 | python.org/jobs | **Web scraping** | non | ~20 | HTML parsé avec BeautifulSoup |
 | **Welcome to the Jungle** | **Sitemap XML** | non | jusqu'à 5 000 (`WTTJ_MAX_JOBS`) | offres françaises ; entreprise, intitulé, ville, date extraits de l'URL ; pas de description |
-| Adzuna | API REST | oui (gratuite) | ~300 | France, salaires ; activée si `ADZUNA_APP_ID/KEY` |
-| France Travail | API REST OAuth2 | oui (gratuite) | ~600 | France, compétences ROME ; activée si identifiants |
+| France Travail | API REST OAuth2 | oui (gratuite) | ~600 | France, compétences ROME ; activée si identifiants. **Depuis 2026, l'API Offres d'emploi v2 n'est plus en libre-service** (accès sur demande) |
+| **LinkedIn** (via JSearch) | API REST RapidAPI | oui (gratuite, quota) | ~9 (1 requête, « via linkedin » : 9 offres LinkedIn sur 10) | offres **publiées sur LinkedIn** uniquement, lien LinkedIn conservé ; plafonds par run et par mois |
 
 Conformément au Livrable 1 §10.1, **les API officielles sont privilégiées** ; le scraping n'est
 utilisé que là où il est autorisé.
@@ -22,11 +22,24 @@ utilisé que là où il est autorisé.
 
 | Plateforme | Constat | Décision |
 |---|---|---|
-| LinkedIn | robots.txt : *« The use of robots or other automated means to access LinkedIn without the express permission of LinkedIn is strictly prohibited »* ; `Disallow: /jobs-guest/` ; pas d'API emploi publique | **écartée** |
+| LinkedIn | robots.txt : *« The use of robots or other automated means to access LinkedIn without the express permission of LinkedIn is strictly prohibited »* ; `Disallow: /jobs-guest/` ; pas d'API emploi publique | **scraping écarté** ; offres LinkedIn obtenues via l'API JSearch (voir ci-dessous) |
 | Indeed | réponse **403** (anti-robot) ; CGU interdisant le scraping ; API éditeur fermée | **écartée** |
 | Welcome to the Jungle | pages de recherche interdites (`*/jobs?query=*`, `/*?`) ; **sitemap des offres publié pour les robots** ; fiches détaillées en 403 pour un robot identifié | **retenue via le sitemap uniquement** (`collectors/wttj_sitemap.py`), sans contourner la protection des fiches |
 
-Alternative légale pour élargir la couverture : les API **Adzuna** et **France Travail** (agrégateurs) – clés gratuites.
+Alternative légale pour élargir la couverture : l'API **France Travail** et l'API **JSearch** pour les offres LinkedIn – clés gratuites.
+
+### LinkedIn via JSearch (`collectors/linkedin_jsearch.py`)
+
+JSearch (RapidAPI) indexe les offres de Google for Jobs et indique pour chacune où elle est publiée
+(`job_publisher`, `apply_options`). Le collecteur ne garde que les offres **publiées sur LinkedIn**
+et conserve leur lien LinkedIn : la source `linkedin` contient de vraies offres LinkedIn, obtenues
+par une API autorisée, sans scraping. Les doublons avec les autres sources (même offre sur WTTJ ou
+France Travail) sont fusionnés par la déduplication floue, comme pour toute source.
+
+Le quota gratuit (~200 requêtes / mois) est protégé par deux plafonds : `JSEARCH_MAX_REQUESTS`
+par run (1, mots-clés en rotation, soit ~120 requêtes / mois) et `JSEARCH_MONTHLY_REQUESTS` par mois (180), compteur dans MongoDB
+(`source_quota`). Quota atteint → source « skipped » avec la raison ; HTTP 429 → arrêt propre,
+run « partial ». La clé passe dans l'en-tête `X-RapidAPI-Key`, jamais dans l'URL ni les logs.
 
 ## Architecture modulaire
 

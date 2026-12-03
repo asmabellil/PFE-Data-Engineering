@@ -1,13 +1,12 @@
-"""Job Spark – Analyse & KPIs (couche Gold) + exports Power BI.
+"""Job Spark – Analyse & KPIs (couche Gold).
 
 Lit TOUTE la zone processed/ du Data Lake (historique complet), garde la version la plus
 récente de chaque offre, puis calcule les indicateurs du Livrable 1 §14 :
 volume, localisation, technologies, compétences, expérience, contrats, salaires.
 
 Sorties :
-- gold/<kpi>/<run_id>/*.parquet       dans le Data Lake
-- EXPORTS_DIR/*.csv                   modèle en étoile pour Power BI
-- MongoDB.kpi_snapshots               historique des KPIs globaux
+- gold/<run_id>/<kpi>/*.parquet       dans le Data Lake
+- MongoDB.kpi_snapshots               historique des KPIs globaux (courbe d'évolution de l'application)
 """
 from __future__ import annotations
 
@@ -27,15 +26,6 @@ from jobinsight.utils import get_logger
 log = get_logger("spark.analytics")
 
 
-def _write_csv(df, path: Path) -> None:
-    """Écrit un unique CSV (UTF-8 avec BOM pour Excel / Power BI)."""
-    pdf = df.toPandas()
-    for col in pdf.columns:
-        if pdf[col].dtype == object:
-            pdf[col] = pdf[col].apply(lambda v: "|".join(v) if isinstance(v, (list, tuple)) else v)
-    pdf.to_csv(path, index=False, encoding="utf-8-sig")
-
-
 def run_analytics(run_id: str, settings: Settings | None = None) -> dict:
     from pyspark.sql import Window
     from pyspark.sql import functions as F
@@ -43,8 +33,6 @@ def run_analytics(run_id: str, settings: Settings | None = None) -> dict:
     settings = settings or get_settings()
     lake = DataLake(settings)
     work = Path(tempfile.mkdtemp(prefix=f"gold_{run_id}_"))
-    exports = Path(settings.exports_dir)
-    exports.mkdir(parents=True, exist_ok=True)
     try:
         files = lake.download_prefix("processed/jobs/", work / "in", suffix=".parquet")
         if not files:
@@ -122,20 +110,7 @@ def run_analytics(run_id: str, settings: Settings | None = None) -> dict:
         gold_dir = work / "gold"
         for name, df in kpis.items():
             df.coalesce(1).write.mode("overwrite").parquet(str(gold_dir / name))
-            _write_csv(df, exports / f"kpi_{name}.csv")
         lake.upload_dir(gold_dir, f"gold/{run_id}", suffixes=(".parquet",))
-
-        # ---------------- Modèle en étoile pour Power BI ----------------
-        fact_cols = ["job_id", "dedup_key", "title", "company", "city", "country", "region", "remote",
-                     "contract_type", "experience_level", "years_experience", "industry",
-                     "industry_source", "salary_annual_min_eur", "salary_annual_max_eur",
-                     "salary_mid_eur", "currency", "publication_date", "pub_month", "source",
-                     "sources", "completeness", "url"]
-        _write_csv(jobs.select(*fact_cols), exports / "fact_jobs.csv")
-        _write_csv(tech, exports / "bridge_job_technology.csv")
-        _write_csv(skill, exports / "bridge_job_skill.csv")
-        _write_csv(q("SELECT * FROM dim_tech"), exports / "dim_technology.csv")
-        _write_csv(q("SELECT * FROM dim_skill"), exports / "dim_skill.csv")
 
         overview_row = q("""SELECT COUNT(*) AS total_jobs, COUNT(DISTINCT company) AS companies,
                     COUNT(DISTINCT country) AS countries, COUNT(DISTINCT source) AS sources,
@@ -150,8 +125,7 @@ def run_analytics(run_id: str, settings: Settings | None = None) -> dict:
         overview["created_at"] = overview["created_at"].isoformat()
         overview.pop("_id", None)
         log.info("KPIs : %s", overview)
-        return {"run_id": run_id, "status": "success", "overview": overview,
-                "exports": sorted(p.name for p in exports.glob("*.csv"))}
+        return {"run_id": run_id, "status": "success", "overview": overview}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

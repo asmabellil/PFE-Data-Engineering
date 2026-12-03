@@ -91,29 +91,6 @@ def from_pythonorg(p: dict) -> dict:
     return d
 
 
-ADZUNA_COUNTRIES = {"fr": "France", "gb": "United Kingdom", "de": "Germany", "us": "USA",
-                    "nl": "Netherlands", "be": "Belgium", "es": "Spain", "it": "Italy",
-                    "ca": "Canada", "ch": "Switzerland", "at": "Austria"}
-
-
-def from_adzuna(p: dict) -> dict:
-    d = _empty()
-    loc = (p.get("location") or {}).get("display_name")
-    contract = [c for c in (p.get("contract_type"), p.get("contract_time")) if c]
-    d.update(
-        title=p.get("title"), company=(p.get("company") or {}).get("display_name"),
-        location_raw=loc, country_hint=ADZUNA_COUNTRIES.get(p.get("_country"), p.get("_country")),
-        description_html=p.get("description"),
-        contract_raw=contract, salary_min=p.get("salary_min"), salary_max=p.get("salary_max"),
-        salary_currency="GBP" if p.get("_country") == "gb" else "EUR" if p.get("_country") in
-        ("fr", "de", "nl", "it", "es", "be", "at") else None,
-        salary_period="yearly" if p.get("salary_min") else None,
-        publication_date_raw=p.get("created"), url=p.get("redirect_url"),
-        category_raw=(p.get("category") or {}).get("label"),
-    )
-    return d
-
-
 def from_france_travail(p: dict) -> dict:
     d = _empty()
     contract = [p.get("typeContrat"), p.get("dureeTravailLibelleConverti")]
@@ -146,14 +123,43 @@ def from_wttj(p: dict) -> dict:
     return d
 
 
+JSEARCH_COUNTRIES = {"FR": "France", "GB": "United Kingdom", "DE": "Germany", "US": "USA", "BE": "Belgium",
+                     "CH": "Switzerland", "CA": "Canada", "NL": "Netherlands", "ES": "Spain", "IT": "Italy",
+                     "LU": "Luxembourg"}
+JSEARCH_PERIODS = {"YEAR": "yearly", "MONTH": "monthly", "WEEK": "weekly", "DAY": "daily", "HOUR": "hourly"}
+
+
+def from_linkedin(p: dict) -> dict:
+    """Offre LinkedIn reçue via JSearch (lien LinkedIn dans ``_linkedin_url``)."""
+    d = _empty()
+    country = (p.get("job_country") or p.get("_country") or "").upper()
+    loc = ", ".join(x for x in (p.get("job_city"), p.get("job_state")) if x) or p.get("job_location")
+    has_salary = p.get("job_min_salary") or p.get("job_max_salary")
+    d.update(
+        title=p.get("job_title"), company=p.get("employer_name"), location_raw=loc,
+        country_hint=JSEARCH_COUNTRIES.get(country, country or None),
+        description_html=p.get("job_description"),
+        contract_raw=_as_list(p.get("job_employment_types") or p.get("job_employment_type")),
+        salary_min=p.get("job_min_salary"), salary_max=p.get("job_max_salary"),
+        salary_currency=(p.get("job_salary_currency") or ("EUR" if country in ("FR", "DE", "BE", "NL", "ES", "IT", "LU")
+                         else None)) if has_salary else None,
+        salary_period=JSEARCH_PERIODS.get(str(p.get("job_salary_period") or "").upper()) if has_salary else None,
+        # texte libre quand JSearch n'a pas su chiffrer le salaire (ex : "45K–55K € par an")
+        salary_text=None if has_salary else p.get("job_salary_string"),
+        publication_date_raw=p.get("job_posted_at_datetime_utc"), url=p.get("_linkedin_url"),
+        remote=bool(p.get("job_is_remote")),
+    )
+    return d
+
+
 STANDARDIZERS: dict[str, Callable[[dict], dict]] = {
     "wttj": from_wttj,
     "arbeitnow": from_arbeitnow,
     "jobicy": from_jobicy,
     "remotive": from_remotive,
     "pythonorg": from_pythonorg,
-    "adzuna": from_adzuna,
     "france_travail": from_france_travail,
+    "linkedin": from_linkedin,
 }
 
 

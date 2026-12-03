@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 from jobinsight.collectors import COLLECTORS
 
-DEFAULT_SOURCES = ["arbeitnow", "jobicy", "remotive", "pythonorg", "wttj", "adzuna", "france_travail"]
+DEFAULT_SOURCES = ["arbeitnow", "jobicy", "remotive", "pythonorg", "wttj", "france_travail", "linkedin"]
 
 
 def main():

@@ -33,3 +33,11 @@ def test_small_samples_are_flagged_and_countries_counted():
 
 def test_no_salary():
     assert salary_medians([]) == {"median": None, "by_currency": [], "by_country": []}
+
+
+def test_rejected_bound_is_ignored_in_original_currency():
+    # cas réel (Jobicy) : maximum publié à 200 000 000 $, rejeté par le pipeline (équivalent € vide)
+    doc = {"currency": "USD", "salary_period": "yearly", "salary_min": 170000.0, "salary_max": 200000000.0,
+           "salary_annual_min_eur": 156400.0, "salary_annual_max_eur": None, "country": "USA"}
+    row = salary_medians([doc])["by_currency"][0]
+    assert row["max"] == 170000 and row["median"] == 170000

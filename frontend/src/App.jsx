@@ -8,6 +8,7 @@ import Analyses from "./pages/Analyses";
 import Skills from "./pages/Skills";
 import AI from "./pages/AI";
 import Pipeline from "./pages/Pipeline";
+import Guide from "./pages/Guide";
 
 function Protected({ children, role }) {
   const { user, ready } = useAuth();
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="competences" element={<Skills />} />
             <Route path="ia" element={<AI />} />
             <Route path="pipeline" element={<Protected role="analyst"><Pipeline /></Protected>} />
+            <Route path="mode-emploi" element={<Guide />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -22,4 +22,4 @@ appDb.createUser({
   roles: [{ role: "read", db: dbName }],
 });
 
-print("JobCompass : utilisateurs MongoDB créés (pipeline, api, bi)");
+print("JobInsight : utilisateurs MongoDB créés (pipeline, api, bi)");

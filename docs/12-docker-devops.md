@@ -1,4 +1,4 @@
-# 13 – Conteneurisation et DevOps : Docker
+# 12 – Conteneurisation et DevOps : Docker
 
 **Outils** : Docker, Docker Compose v2, Git (stratégie de branches du Livrable 1 §19.2), pytest
 
@@ -17,7 +17,7 @@
 
 Volumes nommés pour la persistance (`mongo_data`, `minio_data`, `kafka_data`, `postgres_data`,
 `hf_cache` pour le modèle Transformer) ; dossiers montés : `pipeline/` (code), `airflow/dags/`,
-`exports/` (Power BI), `models/` (modèles partagés Airflow ↔ API).
+`models/` (modèles partagés Airflow ↔ API).
 Le code de l'API (`backend/app/`) est monté **en lecture seule** : une modification demande un
 simple `docker compose restart backend`, sans reconstruire l'image (qui contient PyTorch).
 Le code du pipeline est aussi monté dans l'API (`./pipeline:/opt/pipeline-src:ro`, placé en tête

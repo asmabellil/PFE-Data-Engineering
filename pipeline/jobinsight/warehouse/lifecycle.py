@@ -7,7 +7,7 @@ Point clé : une offre qui disparaît de la collecte n'est pas toujours une offr
 - Les sources à « liste complète » renvoient toutes les offres en ligne : une disparition y signifie
   bien que l'offre a été retirée (pourvue ou abandonnée).
 - Les sources « à fenêtre » ne renvoient que les offres récentes (WTTJ : sitemap des 7 derniers
-  jours plafonné à 5 000 offres, Arbeitnow : 3 pages, Jobicy, Adzuna : pages plafonnées). Une
+  jours plafonné à 5 000 offres, Arbeitnow : 3 pages, Jobicy, LinkedIn : requêtes plafonnées). Une
   disparition peut seulement vouloir dire que l'offre est sortie de la fenêtre.
 Mesuré le 20/11/2026 : WTTJ 11 383 offres connues dont 4 866 vues au dernier run.
 
@@ -30,7 +30,7 @@ from jobinsight.utils import get_logger
 log = get_logger("warehouse.lifecycle")
 
 FULL_LISTING = {"remotive", "pythonorg", "france_travail"}   # toutes les offres en ligne
-WINDOWED = {"wttj", "arbeitnow", "jobicy", "adzuna"}          # offres récentes seulement
+WINDOWED = {"wttj", "arbeitnow", "jobicy", "linkedin"}          # offres récentes seulement
 GRACE_RUNS = 2
 # last_seen_at est posé au début du chargement, l'horodatage du run à sa fin : cette marge
 # évite de compter comme « manquée » la collecte qui a justement vu l'offre

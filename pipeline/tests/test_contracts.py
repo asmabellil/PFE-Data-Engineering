@@ -19,8 +19,9 @@ PAYLOADS = {
     "remotive": {"title": "ML Engineer", "url": "https://remotive.com/x", "tags": []},
     "pythonorg": {"title": "Backend Developer", "url": "https://python.org/jobs/1", "job_types": []},
     "wttj": {"title": "Ingénieur data", "url": "https://welcometothejungle.com/x"},
-    "adzuna": {"title": "DevOps", "redirect_url": "https://adzuna.fr/x", "salary_min": 45000.0},
     "france_travail": {"intitule": "Développeur Python", "id": "201ABCD"},
+    "linkedin": {"job_title": "Data Engineer", "_linkedin_url": "https://fr.linkedin.com/jobs/view/1",
+                 "job_min_salary": 50000, "job_max_salary": None},
 }
 
 
@@ -68,7 +69,7 @@ def test_type_drift_on_numeric_and_list_fields_is_detected():
     errors = validate_envelope(envelope("jobicy", salaryMin="40k", jobType="full-time"))
     assert errors == ["payload.not_numeric:salaryMin", "payload.not_list:jobType"]
     # booléen n'est pas un nombre, même si Python le considère comme un int
-    assert validate_envelope(envelope("adzuna", salary_min=True)) == ["payload.not_numeric:salary_min"]
+    assert validate_envelope(envelope("linkedin", job_min_salary=True)) == ["payload.not_numeric:job_min_salary"]
     # champ optionnel absent : pas de violation
     assert validate_envelope(envelope("jobicy", salaryMin=None)) == []
 

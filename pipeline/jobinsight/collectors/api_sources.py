@@ -2,7 +2,7 @@
 
 Sources publiques sans clé : Arbeitnow, Jobicy, Remotive.
 Sources avec clé (activées seulement si les identifiants sont fournis dans .env) :
-Adzuna (``adzuna.py``) et France Travail (``france_travail.py``), dans leurs propres modules.
+France Travail (``france_travail.py``) et LinkedIn via JSearch (``linkedin_jsearch.py``), dans leurs propres modules.
 
 Conditions d'utilisation respectées :
 - Remotive : max ~4 appels / jour, lien de retour + mention de la source.

@@ -1,4 +1,4 @@
-# Image Airflow + Spark (PySpark local) + code du pipeline JobCompass
+# Image Airflow + Spark (PySpark local) + code du pipeline JobInsight
 FROM apache/airflow:2.10.4-python3.11
 
 USER root
@@ -9,7 +9,7 @@ RUN apt-get update \
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
 COPY --chown=airflow:root pipeline /opt/jobinsight/pipeline
-RUN mkdir -p /opt/jobinsight/exports /opt/jobinsight/models /opt/jobinsight/data \
+RUN mkdir -p /opt/jobinsight/models /opt/jobinsight/data \
  && chown -R airflow:root /opt/jobinsight
 
 USER airflow

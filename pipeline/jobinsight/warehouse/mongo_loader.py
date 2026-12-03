@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 import pyarrow.parquet as pq
 from pymongo import ASCENDING, DESCENDING, MongoClient, TEXT, UpdateOne
+from pymongo.errors import DuplicateKeyError
 
 from jobinsight.config import Settings, get_settings
 from jobinsight.lake import DataLake
@@ -38,11 +39,40 @@ def ensure_indexes(db) -> None:
                       weights={"title": 10, "company": 5, "description": 1},
                       default_language="none", name="text_search")
     db.pipeline_runs.create_index([("started_at", DESCENDING)])
+    merge_duplicate_runs(db)
+    db.pipeline_runs.create_index("run_id", unique=True)
     db.quality_reports.create_index("run_id", unique=True)
     db.users.create_index("email", unique=True)
     db.kpi_snapshots.create_index([("created_at", ASCENDING)])
     jobs.create_index("lifecycle.status")                       # filtre active / expirée / hors fenêtre
     db.lifecycle_snapshots.create_index([("created_at", DESCENDING)])
+
+
+def merge_duplicate_runs(db) -> int:
+    """Fusionne les documents d'un même run créés en double avant l'index unique sur run_id.
+
+    Les tâches collect_<source> tournent en parallèle et enregistrent leur trace au même instant :
+    sans index unique, deux upserts simultanés créaient chacun un document (le run apparaissait
+    deux fois dans la page Pipeline, la trace d'une source n'étant que dans l'un des deux).
+    """
+    merged = 0
+    dups = db.pipeline_runs.aggregate([{"$group": {"_id": "$run_id", "n": {"$sum": 1}}},
+                                       {"$match": {"n": {"$gt": 1}}}])
+    for dup in list(dups):
+        docs = list(db.pipeline_runs.find({"run_id": dup["_id"]}).sort("started_at", ASCENDING))
+        keep, others = docs[0], docs[1:]
+        tasks = dict(keep.get("tasks") or {})
+        updated = keep.get("updated_at")
+        for doc in others:
+            tasks.update(doc.get("tasks") or {})
+            if doc.get("updated_at") and (not updated or doc["updated_at"] > updated):
+                updated = doc["updated_at"]
+        db.pipeline_runs.update_one({"_id": keep["_id"]}, {"$set": {"tasks": tasks, "updated_at": updated}})
+        db.pipeline_runs.delete_many({"_id": {"$in": [d["_id"] for d in others]}})
+        merged += len(others)
+    if merged:
+        log.info("pipeline_runs : %s doublon(s) de run fusionné(s)", merged)
+    return merged
 
 
 def _clean_value(v):
@@ -132,11 +162,13 @@ def record_task(run_id: str, task: str, stats: dict, status: str = "success",
     """Monitoring : trace de chaque tâche du pipeline dans la collection pipeline_runs."""
     db = get_db(settings)
     now = datetime.now(timezone.utc)
-    db.pipeline_runs.update_one(
-        {"run_id": run_id},
-        {
-            "$setOnInsert": {"started_at": now},
-            "$set": {f"tasks.{task}": {"status": status, "stats": stats, "at": now}, "updated_at": now},
-        },
-        upsert=True,
-    )
+    update = {
+        "$setOnInsert": {"started_at": now},
+        "$set": {f"tasks.{task}": {"status": status, "stats": stats, "at": now}, "updated_at": now},
+    }
+    try:
+        db.pipeline_runs.update_one({"run_id": run_id}, update, upsert=True)
+    except DuplicateKeyError:
+        # deux tâches parallèles ont créé le run au même instant : l'autre a gagné, le document
+        # existe maintenant, la seconde tentative le met simplement à jour
+        db.pipeline_runs.update_one({"run_id": run_id}, update, upsert=True)
