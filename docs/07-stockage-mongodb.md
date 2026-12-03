@@ -65,7 +65,7 @@ la source :
 | Type de source | Sources | Une offre absente de la collecte veut dire |
 |---|---|---|
 | Liste complète | Remotive, python.org, France Travail | qu'elle a été **retirée** (pourvue ou abandonnée) |
-| Fenêtre récente | WTTJ (sitemap des 7 derniers jours, 5 000 offres au plus), Arbeitnow (3 pages), Jobicy, Adzuna | seulement qu'elle est **sortie de la fenêtre** de collecte |
+| Fenêtre récente | WTTJ (sitemap des 7 derniers jours, 5 000 offres au plus), Arbeitnow (3 pages), Jobicy, LinkedIn | seulement qu'elle est **sortie de la fenêtre** de collecte |
 
 Statut écrit dans `jobs.lifecycle.status` :
 - `active` : vue lors de la dernière collecte réussie de sa source
@@ -108,8 +108,8 @@ salaires `$bucket`.
 
 ## Sécurité
 - `--auth` activé ; **un utilisateur par usage** (`init-mongo.js`) : `jobinsight_pipeline`
-  (readWrite), `jobinsight_api` (readWrite), `jobinsight_bi` (**lecture seule**, pour Compass /
-  Power BI). Le compte root n'est utilisé par aucun service.
+  (readWrite), `jobinsight_api` (readWrite), `jobinsight_bi` (**lecture seule**, pour Compass et
+  les analyses ad hoc). Le compte root n'est utilisé par aucun service.
 - Port publié uniquement sur `127.0.0.1`.
 
 ## Explorer avec Compass

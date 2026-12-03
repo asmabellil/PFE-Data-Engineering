@@ -4,7 +4,7 @@
 (function () {
   var theme = null;
   try {
-    theme = localStorage.getItem("jobcompass-theme");
+    theme = localStorage.getItem("jobinsight-theme");
   } catch (e) {
     // stockage indisponible (navigation privée stricte) : on suit le système
   }

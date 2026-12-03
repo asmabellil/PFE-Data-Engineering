@@ -15,11 +15,9 @@ PLAN_initial.md
 
 # données et artefacts générés
 data/
-exports/*.csv
 models/*.joblib
 models/*.pt
 models/*.json
-!exports/.gitkeep
 !models/.gitkeep
 
 # Python
@@ -41,5 +39,3 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 
-# Power BI (le .pbix est versionné volontairement s'il est < 50 Mo – retirer la ligne sinon)
-# *.pbix

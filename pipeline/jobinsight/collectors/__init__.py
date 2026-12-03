@@ -1,10 +1,10 @@
-from jobinsight.collectors.adzuna import AdzunaCollector
 from jobinsight.collectors.api_sources import (
     ArbeitnowCollector,
     JobicyCollector,
     RemotiveCollector,
 )
 from jobinsight.collectors.france_travail import FranceTravailCollector
+from jobinsight.collectors.linkedin_jsearch import LinkedInJSearchCollector
 from jobinsight.collectors.pythonorg_scraper import PythonOrgScraper
 from jobinsight.collectors.wttj_sitemap import WelcomeToTheJungleSitemap
 
@@ -17,8 +17,8 @@ COLLECTORS = {
         RemotiveCollector,
         PythonOrgScraper,
         WelcomeToTheJungleSitemap,
-        AdzunaCollector,
         FranceTravailCollector,
+        LinkedInJSearchCollector,
     )
 }
 

@@ -53,9 +53,9 @@ CONTRACTS: dict[str, SourceContract] = {
     "remotive": SourceContract("title", "url", lists=("tags",)),
     "pythonorg": SourceContract("title", "url", lists=("job_types",)),
     "wttj": SourceContract("title", "url"),
-    "adzuna": SourceContract("title", "redirect_url", numeric=("salary_min", "salary_max")),
     # l'URL France Travail est reconstruite à partir de l'identifiant si l'offre n'en a pas
     "france_travail": SourceContract("intitule", "id", link_is_url=False),
+    "linkedin": SourceContract("job_title", "_linkedin_url", numeric=("job_min_salary", "job_max_salary")),
 }
 
 

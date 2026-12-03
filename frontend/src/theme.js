@@ -1,5 +1,5 @@
 // Thème clair / sombre : un seul attribut sur <html>, les composants ne changent pas (les variables CSS suivent).
-const KEY = "jobcompass-theme";
+const KEY = "jobinsight-theme";
 
 export const currentTheme = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
 

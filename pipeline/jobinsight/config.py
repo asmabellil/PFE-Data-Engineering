@@ -1,4 +1,4 @@
-"""Configuration centralisée du pipeline JobCompass.
+"""Configuration centralisée du pipeline JobInsight.
 
 Toutes les valeurs proviennent des variables d'environnement (fichier .env chargé par
 docker compose). Aucun secret n'est écrit en dur dans le code.
@@ -45,7 +45,6 @@ class Settings:
 
     # --- Dossiers locaux ---
     local_data_dir: str
-    exports_dir: str
     models_dir: str
 
     # --- Collecte ---
@@ -58,10 +57,6 @@ class Settings:
     wttj_max_jobs: int
     wttj_days: int
     wttj_langs: list[str]
-    adzuna_app_id: str | None
-    adzuna_app_key: str | None
-    adzuna_countries: list[str]
-    adzuna_keywords: list[str]
     ft_client_id: str | None
     ft_client_secret: str | None
     ft_keywords: list[str]
@@ -69,9 +64,16 @@ class Settings:
     ft_rome_codes: list[str] = field(default_factory=list)
     ft_since_days: int = 0       # 0 = toutes les offres actives ; N = créées dans les N derniers jours
     ft_max_pages: int = 0        # 0 = pas de plafond ; N = au plus N pages de 150 offres par run
-    adzuna_max_pages: int = 20   # pages de 50 offres par recherche (quota gratuit limité)
-    adzuna_max_days_old: int = 0  # 0 = pas de filtre de date
     wttj_tech_only: bool = True  # ne garder que les intitulés Tech/Data du sitemap WTTJ (tous métiers sinon)
+    # LinkedIn via JSearch (RapidAPI) : quota gratuit limité, d'où les plafonds par run et par mois
+    jsearch_api_key: str | None = None
+    jsearch_countries: list[str] = field(default_factory=lambda: ["fr"])
+    jsearch_keywords: list[str] = field(default_factory=lambda: ["data engineer", "data analyst",
+                                                                 "data scientist", "devops"])
+    jsearch_date_posted: str = "week"
+    jsearch_max_pages: int = 1
+    jsearch_max_requests: int = 1      # requêtes au plus par run (4 runs / jour -> ~120 / mois)
+    jsearch_monthly_requests: int = 180  # requêtes au plus par mois (offre gratuite ~200)
     kafka_topic_dlq: str = "jobs.dlq"  # file de rejet : offres qui violent le contrat de données
 
 
@@ -89,11 +91,10 @@ def get_settings() -> Settings:
         mongo_uri=_env("MONGO_URI", "mongodb://localhost:27017"),
         mongo_db=_env("MONGO_DB", "jobinsight"),
         local_data_dir=_env("LOCAL_DATA_DIR", "./data"),
-        exports_dir=_env("EXPORTS_DIR", "./exports"),
         models_dir=_env("MODELS_DIR", "./models"),
         user_agent=_env(
             "HTTP_USER_AGENT",
-            "JobCompass-PFE/1.0 (projet etudiant Master Data Engineering)",
+            "JobInsight-PFE/1.0 (projet etudiant Master Data Engineering)",
         ),
         request_delay_s=float(_env("REQUEST_DELAY_S", "1.0")),
         arbeitnow_max_pages=_env_int("ARBEITNOW_MAX_PAGES", 3),
@@ -104,14 +105,13 @@ def get_settings() -> Settings:
         wttj_days=_env_int("WTTJ_DAYS", 7),
         wttj_langs=_env_list("WTTJ_LANGS", "fr"),
         wttj_tech_only=(_env("WTTJ_TECH_ONLY", "true") or "true").lower() in ("1", "true", "yes", "oui"),
-        adzuna_app_id=_env("ADZUNA_APP_ID"),
-        adzuna_app_key=_env("ADZUNA_APP_KEY"),
-        adzuna_countries=_env_list("ADZUNA_COUNTRIES", "fr"),
-        adzuna_keywords=_env_list(
-            "ADZUNA_KEYWORDS", "data engineer,data analyst,data scientist,développeur,devops,cybersécurité"
-        ),
-        adzuna_max_pages=_env_int("ADZUNA_MAX_PAGES", 20),
-        adzuna_max_days_old=_env_int("ADZUNA_MAX_DAYS_OLD", 0),
+        jsearch_api_key=_env("JSEARCH_API_KEY"),
+        jsearch_countries=_env_list("JSEARCH_COUNTRIES", "fr"),
+        jsearch_keywords=_env_list("JSEARCH_KEYWORDS", "data engineer,data analyst,data scientist,devops"),
+        jsearch_date_posted=_env("JSEARCH_DATE_POSTED", "week"),
+        jsearch_max_pages=_env_int("JSEARCH_MAX_PAGES", 1),
+        jsearch_max_requests=_env_int("JSEARCH_MAX_REQUESTS", 1),
+        jsearch_monthly_requests=_env_int("JSEARCH_MONTHLY_REQUESTS", 180),
         ft_client_id=_env("FRANCE_TRAVAIL_CLIENT_ID"),
         ft_client_secret=_env("FRANCE_TRAVAIL_CLIENT_SECRET"),
         # codes ROME du domaine M18 "Systèmes d'information" (développement, admin/prod SI, conseil SI...)

@@ -246,7 +246,7 @@ def test_contract_rejections_aggregates_runs_and_reasons(client):
             "collect_wttj": {"status": "success", "stats": {
                 "collected": 100, "published": 98, "rejected": 2, "reject_rate": 0.02,
                 "reject_reasons": {"payload.title_missing": 2}}},
-            "collect_adzuna": {"status": "skipped", "stats": {"collected": 0}},
+            "collect_linkedin": {"status": "skipped", "stats": {"collected": 0}},
             "ingest_to_datalake": {"status": "success", "stats": {"dlq": {"records": 2}}}}},
     ])
     h = auth_headers(client)

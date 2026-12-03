@@ -1,4 +1,4 @@
-"""API JobCompass (FastAPI).
+"""API JobInsight (FastAPI).
 
 Documentation interactive : http://localhost:8000/docs (OpenAPI / Swagger).
 """
@@ -50,7 +50,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="JobCompass API",
+    title="JobInsight API",
     description="Plateforme Big Data de collecte et d'analyse des offres d'emploi – PFE M2 Data Engineering",
     version="1.0.0",
     lifespan=lifespan,

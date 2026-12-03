@@ -1,6 +1,6 @@
 """Modèle ML n°1 – Classification du secteur d'une offre (NLP supervisé).
 
-Problème réel du projet : certaines sources (Arbeitnow, Adzuna partiel...) ne fournissent
+Problème réel du projet : certaines sources (Arbeitnow, Welcome to the Jungle...) ne fournissent
 pas de secteur. On apprend sur les offres dont le secteur est connu (Remotive, Jobicy,
 python.org...) puis on prédit le secteur des autres -> enrichissement (Livrable 1 §10.6).
 

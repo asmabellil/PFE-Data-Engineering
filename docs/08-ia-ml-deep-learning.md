@@ -68,7 +68,7 @@ Sans pays précisé, l'estimation est donnée mais signalée comme reflétant le
 surtout nord-américain. La fourchette renvoyée utilise l'erreur du segment quand elle est connue,
 plutôt que l'erreur globale. Exemples réels : senior aux États-Unis 165 500 € (accepté), senior en
 France et junior (refusés). La vraie correction est d'ajouter des sources françaises qui publient
-des salaires (France Travail, Adzuna).
+des salaires (France Travail, LinkedIn via JSearch).
 
 ## 3. Clustering des métiers (ML non supervisé)
 TF-IDF (titre + technologies, mots vides EN/FR/DE et niveaux retirés) → **TruncatedSVD 100 dim**

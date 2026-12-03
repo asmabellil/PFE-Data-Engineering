@@ -127,7 +127,7 @@ def collect_source(source: str, run_id: str, settings: Settings | None = None) -
 
     collected = result["published"] + result["rejected"]
     reject_rate = result["rejected"] / collected if collected else 0.0
-    # recherches abandonnées par le collecteur (ex : France Travail, Adzuna) -> run "partial"
+    # recherches abandonnées par le collecteur (ex : France Travail, LinkedIn) -> run "partial"
     warnings = list(getattr(collector, "warnings", []))
     if reject_rate > REJECT_ALERT_RATE:
         warnings.append(f"contrat de données : {reject_rate:.0%} des offres rejetées (seuil {REJECT_ALERT_RATE:.0%})")

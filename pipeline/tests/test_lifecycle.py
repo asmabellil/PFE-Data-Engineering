@@ -93,3 +93,22 @@ def test_summary_indicators():
     assert s["active_age_by"]["city"] == [{"value": "Paris", "active": 25, "median_age_days": 40}]
     assert s["active_age_by"]["tech_scope"] == [{"value": "True", "active": 26, "median_age_days": 40}]
     assert s["active_age_by"]["contract_type"] == []
+
+
+def test_duplicate_run_documents_are_merged_then_prevented():
+    import mongomock
+
+    from jobinsight.warehouse.mongo_loader import merge_duplicate_runs
+
+    db = mongomock.MongoClient().db
+    t0 = datetime(2026, 12, 3, 21, 5, tzinfo=timezone.utc)
+    db.pipeline_runs.insert_many([
+        {"run_id": "r1", "started_at": t0, "updated_at": t0, "tasks": {"collect_wttj": {"status": "success"}}},
+        {"run_id": "r1", "started_at": t0, "updated_at": t0, "tasks": {"collect_france_travail": {"status": "skipped"}}},
+        {"run_id": "r2", "started_at": t0, "tasks": {"collect_jobicy": {"status": "success"}}},
+    ])
+    assert merge_duplicate_runs(db) == 1
+    runs = list(db.pipeline_runs.find({"run_id": "r1"}))
+    assert len(runs) == 1 and set(runs[0]["tasks"]) == {"collect_wttj", "collect_france_travail"}
+    db.pipeline_runs.create_index("run_id", unique=True)  # possible maintenant
+    assert db.pipeline_runs.count_documents({}) == 2

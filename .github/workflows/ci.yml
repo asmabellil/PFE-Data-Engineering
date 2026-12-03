@@ -1,4 +1,4 @@
-# Intégration continue JobCompass : tests + scans de sécurité à chaque push et pull request.
+# Intégration continue JobInsight : tests + scans de sécurité à chaque push et pull request.
 # Un job en échec bloque la fusion de la PR (à activer dans Settings > Branches > protection de main).
 name: CI
 

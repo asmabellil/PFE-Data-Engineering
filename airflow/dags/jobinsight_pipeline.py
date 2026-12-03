@@ -13,7 +13,7 @@ collect_<source> (x7, en parallèle)  ->  contrat de données -> Kafka jobs.raw 
         -> load_mongodb              upsert idempotent dans MongoDB (historisation)
         -> ml_enrich_industry        prédiction du secteur manquant (modèle ML)
         -> tag_scope                 étiquette Tech/Data sur chaque offre (filtre « Tech/Data seulement »)
-        -> spark_analytics_kpis      KPIs (gold/) + exports CSV Power BI
+        -> spark_analytics_kpis      KPIs (gold/) + historique des KPIs
         -> refresh_semantic_index    embeddings Deep Learning (service backend)
    tag_scope -> update_lifecycle     branche parallèle : statut active / expirée / sortie de fenêtre,
                                      âge des offres, snapshot lifecycle_snapshots (non bloquante)
@@ -38,7 +38,7 @@ from airflow.exceptions import AirflowFailException, AirflowSkipException
 from airflow.operators.python import get_current_context
 from airflow.utils.trigger_rule import TriggerRule
 
-SOURCES = ["arbeitnow", "jobicy", "remotive", "pythonorg", "wttj", "adzuna", "france_travail"]
+SOURCES = ["arbeitnow", "jobicy", "remotive", "pythonorg", "wttj", "france_travail", "linkedin"]
 
 
 def _batch_id() -> str:

@@ -1,4 +1,4 @@
-/* JobCompass : feuille de style principale.
+/* JobInsight : feuille de style principale.
    Une seule source pour les couleurs : tout passe par les variables de :root, redéfinies par dark.css.
    Le rouge est réservé à la marque, à l'action principale et à la page courante. */
 
@@ -235,6 +235,8 @@ label.field { display: grid; gap: 4px; font-weight: 600; font-size: 13px; }
 .switch input:checked + .switch-track .switch-thumb { transform: translateX(14px); }
 .switch input:focus-visible + .switch-track { outline: 2px solid var(--blue); outline-offset: 2px; }
 .hint { font-size: 12px; color: var(--g500); font-weight: 400; }
+.hint-error { color: var(--red-dk); }
+input[aria-invalid="true"] { border-color: var(--red); }
 
 /* ============================================================ Badges, alertes */
 .tag {
@@ -383,3 +385,20 @@ tbody tr { animation: fade-in 0.3s ease both; }
   button[aria-busy="true"]::after { animation: none; transform: scaleX(0.6); }
   * { transition-duration: 0s !important; }
 }
+
+/* Mode d'emploi : étapes numérotées reliées par un trait pointillé, comme un itinéraire */
+.guide-route { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 16px; position: relative; }
+.guide-route::before { content: ""; position: absolute; left: 37px; top: 24px; bottom: 24px;
+  border-left: 2px dashed var(--g300); }
+.guide-step { display: flex; gap: 18px; align-items: flex-start; position: relative; }
+.guide-num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--red); color: #fff; font-weight: 700; position: relative; z-index: 1;
+  box-shadow: 0 0 0 4px var(--w); }
+.guide-body h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin-bottom: 6px; }
+.guide-body h2 .icon { color: var(--red); }
+.guide-body p { margin: 0 0 10px; color: var(--g600); max-width: 70ch; }
+.guide-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--red); text-decoration: none; }
+.guide-link:hover { text-decoration: underline; }
+.guide-habits ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.guide-habits li { display: flex; gap: 10px; align-items: flex-start; }
+.guide-habits li .icon { flex: none; margin-top: 2px; color: var(--g500); }

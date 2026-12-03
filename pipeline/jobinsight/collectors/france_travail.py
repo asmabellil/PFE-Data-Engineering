@@ -219,8 +219,14 @@ class FranceTravailCollector(BaseCollector):
             timeout=30,
         )
         if resp.status_code != 200:
+            # le corps OAuth2 ({"error": "invalid_client" | "invalid_scope", ...}) dit quoi corriger ;
+            # il ne contient jamais les identifiants envoyés
+            try:
+                reason = resp.json().get("error_description") or resp.json().get("error")
+            except ValueError:
+                reason = resp.text[:120]
             raise FranceTravailAuthError(
-                f"authentification France Travail refusée (HTTP {resp.status_code}) : vérifier "
+                f"authentification France Travail refusée (HTTP {resp.status_code}, {reason}) : vérifier "
                 "FRANCE_TRAVAIL_CLIENT_ID / SECRET et l'habilitation à l'API Offres d'emploi v2"
             )
         payload = resp.json()
