@@ -15,6 +15,8 @@ const NAV = [
   ["/mode-emploi", "book", "Mode d'emploi"],
 ];
 const ORDER = ["viewer", "analyst", "admin"];
+// pages dont les données dépendent des filtres globaux : la barre n'apparaît que là
+const FILTERED_PAGES = ["/", "/offres", "/analyses", "/competences"];
 const SIDEBAR_KEY = "jobinsight-sidebar";
 const MOBILE = "(max-width: 1024px)";
 
@@ -155,8 +157,9 @@ export default function Layout() {
 
       <div className="content">
         <main className="container">
+          {FILTERED_PAGES.includes(location.pathname) && (
           <div className="page-toolbar">
-            <div className="filters" role="group" aria-label="Filtres appliqués à toutes les pages">
+            <div className="filters" role="group" aria-label="Filtres du tableau de bord, des offres, des analyses et des compétences">
               <select value={filters.country} onChange={(e) => setFilters({ ...filters, country: e.target.value })} aria-label="Pays">
                 <option value="">Tous les pays</option>
                 {opts?.country?.map((c) => <option key={c}>{c}</option>)}
@@ -176,6 +179,7 @@ export default function Layout() {
               </label>
             </div>
           </div>
+          )}
           <Outlet />
         </main>
       </div>

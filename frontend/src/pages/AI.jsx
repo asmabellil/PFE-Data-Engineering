@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, fmtEur, label } from "../api";
-import { useApi, useAuth, useFilters } from "../context";
+import { useApi, useAuth } from "../context";
 import Alert, { DoneCheck } from "../components/Alert";
 import Icon from "../components/Icon";
 
@@ -37,16 +37,28 @@ function useAction() {
   return [state, run];
 }
 
+// Pays propre à la page IA (les filtres globaux ne s'affichent pas ici)
+function CountrySelect({ value, onChange }) {
+  const opts = useApi("/jobs/filters").data;
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Pays des offres">
+      <option value="">Tous les pays</option>
+      {opts?.country?.map((c) => <option key={c}>{c}</option>)}
+    </select>
+  );
+}
+
 function SemanticSearch() {
-  const { filters } = useFilters();
+  const [country, setCountry] = useState("");
   const [q, setQ] = useState("ingénieur données cloud");
   const [s, run] = useAction();
   return (
     <section className="card">
       <div className="card-title"><Icon name="search" size={20} /><h2>Recherche sémantique (Deep Learning)</h2></div>
       <p className="muted small">Le texte est transformé en vecteur par un modèle Transformer multilingue : « ingénieur données » retrouve aussi « Data Engineer » ou « Dateningenieur ».</p>
-      <form className="toolbar" onSubmit={(e) => { e.preventDefault(); run(() => api("/ai/search", { method: "POST", body: { query: q, k: 10, country: filters.country || null } })); }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} maxLength={500} />
+      <form className="toolbar" onSubmit={(e) => { e.preventDefault(); run(() => api("/ai/search", { method: "POST", body: { query: q, k: 10, country: country || null } })); }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} maxLength={500} aria-label="Recherche" />
+        <CountrySelect value={country} onChange={setCountry} />
         <button aria-busy={s.busy}>{s.busy ? "Recherche…" : "Rechercher"}</button>
       </form>
       {s.error && <Alert key={s.error} kind="error">{s.error}</Alert>}
@@ -88,7 +100,7 @@ function CvDropZone({ onText }) {
 }
 
 function CvMatching() {
-  const { filters } = useFilters();
+  const [country, setCountry] = useState("");
   const [cv, setCv] = useState(CV_EXAMPLE);
   const [s, run] = useAction();
   return (
@@ -98,7 +110,8 @@ function CvMatching() {
       <CvDropZone onText={setCv} />
       <textarea rows={6} value={cv} onChange={(e) => setCv(e.target.value)} maxLength={20000} aria-label="Texte du CV" />
       <div className="toolbar" style={{ marginTop: 8 }}>
-        <button aria-busy={s.busy} onClick={() => run(() => api("/ai/match-cv", { method: "POST", body: { cv_text: cv, k: 10, country: filters.country || null } }))}>
+        <CountrySelect value={country} onChange={setCountry} />
+        <button aria-busy={s.busy} onClick={() => run(() => api("/ai/match-cv", { method: "POST", body: { cv_text: cv, k: 10, country: country || null } }))}>
           {s.busy ? "Analyse…" : "Trouver les offres adaptées"}
         </button>
       </div>

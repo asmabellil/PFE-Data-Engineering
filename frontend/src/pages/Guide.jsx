@@ -7,7 +7,7 @@ const STEPS = [
   {
     q: "Où regarder ?",
     icon: "globe",
-    text: "Réglez d'abord les filtres du haut : pays, période et « Tech/Data seulement ». Ils suivent toutes les pages, inutile de les refaire.",
+    text: "Réglez d'abord les filtres du haut : pays, période et « Tech/Data seulement ». Ils s'appliquent au tableau de bord, aux offres, aux analyses et aux compétences.",
     to: "/", cta: "Tableau de bord",
   },
   {

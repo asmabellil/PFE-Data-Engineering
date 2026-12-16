@@ -16,7 +16,7 @@
 | **IA & matching** | matching CV, recherche sémantique, estimation de salaire, classification ML vs DL, métriques des modèles, clusters | `/ai/*` |
 | **Pipeline & qualité** (analyst+) | complétude, dernier rapport qualité, exécutions, utilisateurs et journal d'audit (admin) | `/admin/*` |
 
-Filtres **globaux** (pays, période) dans la barre supérieure, appliqués à toutes les pages.
+Filtres **globaux** (pays, période, Tech/Data) dans la barre supérieure, affichés et appliqués uniquement sur le tableau de bord, les offres, les analyses et les compétences. La page IA a son propre choix de pays.
 
 ## Architecture
 ```

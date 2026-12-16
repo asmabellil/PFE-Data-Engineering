@@ -43,7 +43,7 @@ docker compose up -d --build
 | Airflow | http://localhost:8080 |
 | MinIO | http://localhost:9001 |
 
-Le certificat HTTPS est signé par l'autorité locale de Caddy. Le navigateur affiche donc un avertissement au premier accès.
+Le certificat HTTPS est signé par l'autorité locale de Caddy. Pour que le navigateur l'accepte, lancer une fois `powershell -ExecutionPolicy Bypass -File scripts	rust-caddy-ca.ps1` (répondre « Oui » à Windows), puis rouvrir le navigateur. Sinon, il bloque https://localhost (« Votre connexion n'est pas privée »).
 Pour lancer le pipeline : Airflow, DAG `jobinsight_pipeline`, bouton « Trigger ».
 
 ### Sources avec clé (optionnelles)
